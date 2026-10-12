@@ -316,26 +316,28 @@ fun AttendanceScreen(
     }
 
     // Attendance Marking Dialog
-    if (showMarkDialogForDate != null && activePersonId != null) {
-        val dateToMark = showMarkDialogForDate!!
-        val person = people.find { it.id == activePersonId }
-        val existingAttendance = attendanceMap[dateToMark]
+    showMarkDialogForDate?.let { dateToMark ->
+        val currentTargetId = activePersonId
+        if (currentTargetId != null) {
+            val person = people.find { it.id == currentTargetId }
+            val existingAttendance = attendanceMap[dateToMark]
 
-        MarkAttendanceDialog(
-            personName = person?.name ?: "Worker",
-            dateStr = dateToMark,
-            currentStatus = existingAttendance?.status,
-            onDismiss = { showMarkDialogForDate = null },
-            onSelect = { status ->
-                viewModel.markAttendance(
-                    personId = activePersonId,
-                    dateStr = dateToMark,
-                    status = status
-                ) {
-                    showMarkDialogForDate = null
+            MarkAttendanceDialog(
+                personName = person?.name ?: "Worker",
+                dateStr = dateToMark,
+                currentStatus = existingAttendance?.status,
+                onDismiss = { showMarkDialogForDate = null },
+                onSelect = { status ->
+                    viewModel.markAttendance(
+                        personId = currentTargetId,
+                        dateStr = dateToMark,
+                        status = status
+                    ) {
+                        showMarkDialogForDate = null
+                    }
                 }
-            }
-        )
+            )
+        }
     }
 }
 

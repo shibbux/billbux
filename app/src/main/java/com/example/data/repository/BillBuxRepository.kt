@@ -425,16 +425,78 @@ class BillBuxRepository(private val db: BillBuxDatabase) {
         val allBills = db.billDao().getAllSync()
         val allAllocations = db.paymentAllocationDao().getAllSync()
         val allPayments = db.paymentDao().getAllSync()
+        val allAttendances = db.attendanceDao().getAllSync()
+        val allQuantities = db.quantityEntryDao().getAllSync()
+
+        val billMap = allBills.groupBy { it.personId }
+        val allocationMap = allAllocations.groupBy { it.billId }
+        val paymentMap = allPayments.groupBy { it.personId }
+        val attendanceMap = allAttendances.filter { it.dateStr.startsWith(currentPeriod) }.groupBy { it.personId }
+        val quantityMap = allQuantities.filter { it.dateStr.startsWith(currentPeriod) }.groupBy { it.personId }
+
+        val daysInMonth = FinancialMath.getDaysInPeriod(currentPeriod)
 
         var totalPending = 0L
         var totalAvailableAdvance = 0L
         var currentMonthBills = 0L
 
         for (p in people) {
-            val summary = getPersonSummary(p.id)
-            totalPending += summary.pendingDuesPaise
-            totalAvailableAdvance += summary.availableAdvancePaise
-            currentMonthBills += summary.currentMonthBillPaise
+            val personBills = billMap[p.id] ?: emptyList()
+            val totalBilled = personBills.sumOf { it.grossPaise }
+
+            val billIds = personBills.map { it.id }.toSet()
+            val totalAllocated = billIds.sumOf { bid ->
+                allocationMap[bid]?.sumOf { it.allocatedPaise } ?: 0L
+            }
+            val pendingDues = maxOf(0L, totalBilled - totalAllocated)
+            totalPending += pendingDues
+
+            val personPayments = paymentMap[p.id] ?: emptyList()
+            val advGiven = personPayments.filter { it.type == PaymentType.ADVANCE_GIVEN }.sumOf { it.amountPaise }
+            val advAdjusted = personPayments.filter { it.type == PaymentType.ADVANCE_ADJUSTMENT }.sumOf { it.amountPaise }
+            val availableAdvance = maxOf(0L, advGiven - advAdjusted)
+            totalAvailableAdvance += availableAdvance
+
+            // Accrued bill for this month
+            val accruedMonthBill = when (p.billingType) {
+                BillingType.MONTHLY_SALARY -> {
+                    val pAttendances = attendanceMap[p.id] ?: emptyList()
+                    var unpaidCount = 0
+                    var absentCount = 0
+                    var paidLeaveCount = 0
+                    for (a in pAttendances) {
+                        when (a.status) {
+                            AttendanceStatus.UNPAID_LEAVE -> unpaidCount++
+                            AttendanceStatus.ABSENT -> absentCount++
+                            AttendanceStatus.PAID_LEAVE -> paidLeaveCount++
+                            AttendanceStatus.PRESENT -> {}
+                        }
+                    }
+                    val excessPaidLeave = maxOf(0, paidLeaveCount - p.paidLeavesAllowedPerMonth)
+                    val totalDeductibleDays = unpaidCount + absentCount + excessPaidLeave
+                    val deduction = FinancialMath.calculateUnpaidLeaveDeduction(
+                        p.baseRatePaise,
+                        totalDeductibleDays,
+                        daysInMonth
+                    )
+                    maxOf(0L, p.baseRatePaise - deduction)
+                }
+                BillingType.DAILY_RATE -> {
+                    val pAttendances = attendanceMap[p.id] ?: emptyList()
+                    var presentDays = 0
+                    var paidDays = 0
+                    for (a in pAttendances) {
+                        if (a.status == AttendanceStatus.PRESENT) presentDays++
+                        if (a.status == AttendanceStatus.PAID_LEAVE && p.isDailyPaidLeaveEligible) paidDays++
+                    }
+                    (presentDays + paidDays).toLong() * p.baseRatePaise
+                }
+                BillingType.QUANTITY_BASED -> {
+                    val pQuantities = quantityMap[p.id] ?: emptyList()
+                    pQuantities.filter { !it.isSkipped }.sumOf { it.amountPaise }
+                }
+            }
+            currentMonthBills += accruedMonthBill
         }
 
         val currentMonthPayments = allPayments

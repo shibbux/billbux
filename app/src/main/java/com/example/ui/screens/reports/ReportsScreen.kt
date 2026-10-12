@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -203,7 +204,10 @@ fun ReportsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
@@ -215,14 +219,18 @@ fun ReportsScreen(
                                         text = "${person.name} (${person.serviceType.displayName})",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF1E293B)
+                                        color = Color(0xFF1E293B),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = FinancialMath.formatRupees(person.baseRatePaise),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF0F172A)
+                                    color = Color(0xFF0F172A),
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -251,18 +259,25 @@ fun ReportsScreen(
 
                     Button(
                         onClick = {
-                            val csvFile = CsvExporter.exportTransactionsCsv(context, allPayments, peopleMap)
-                            val uri = FileProvider.getUriForFile(
-                                context,
-                                "${context.packageName}.fileprovider",
-                                csvFile
-                            )
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/csv"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            try {
+                                val csvFile = CsvExporter.exportTransactionsCsv(context, allPayments, peopleMap)
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    csvFile
+                                )
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                 type = "text/csv"
+                                 putExtra(Intent.EXTRA_STREAM, uri)
+                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                             }
+                             val chooser = Intent.createChooser(shareIntent, "Share Transactions CSV").apply {
+                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                             }
+                             context.startActivity(chooser)
+                            } catch (e: Exception) {
+                                android.widget.Toast.makeText(context, "Export failed: ${e.localizedMessage ?: "Unknown"}", android.widget.Toast.LENGTH_SHORT).show()
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Transactions CSV"))
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -319,24 +334,30 @@ fun ReportsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = person?.name ?: "Unknown",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
-                                color = Color(0xFF0F172A)
+                                color = Color(0xFF0F172A),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "${p.type.displayName} • ${p.dateStr}",
                                 fontSize = 11.sp,
-                                color = Color(0xFF64748B)
+                                color = Color(0xFF64748B),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = FinancialMath.formatRupees(p.amountPaise),
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
-                            color = if (p.type == com.example.data.model.PaymentType.ADVANCE_GIVEN) BillBuxGoldTertiary else BillBuxGreenPrimary
+                            color = if (p.type == com.example.data.model.PaymentType.ADVANCE_GIVEN) BillBuxGoldTertiary else BillBuxGreenPrimary,
+                            maxLines = 1
                         )
                     }
                 }

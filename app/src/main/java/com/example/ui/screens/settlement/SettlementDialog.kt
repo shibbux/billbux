@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -43,6 +44,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -297,24 +300,31 @@ fun SettlementDialog(
                     // PDF Button
                     OutlinedButton(
                         onClick = {
-                            val paidPaise = FinancialMath.parseRupeesToPaise(amountToPayInput)
-                            val file = PdfSlipGenerator.generateSettlementSlipPdf(
-                                context = context,
-                                calc = calc,
-                                settledAmountPaise = paidPaise,
-                                paymentMethodName = paymentMethod.displayName
-                            )
-                            val uri = FileProvider.getUriForFile(
-                                context,
-                                "${context.packageName}.fileprovider",
-                                file
-                            )
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/pdf"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            try {
+                                val paidPaise = FinancialMath.parseRupeesToPaise(amountToPayInput)
+                                val file = PdfSlipGenerator.generateSettlementSlipPdf(
+                                    context = context,
+                                    calc = calc,
+                                    settledAmountPaise = paidPaise,
+                                    paymentMethodName = paymentMethod.displayName
+                                )
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                val chooser = Intent.createChooser(shareIntent, "Share BillBux Salary Slip").apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(chooser)
+                            } catch (e: Exception) {
+                                errorMessage = "Unable to share PDF: ${e.localizedMessage ?: "Unknown error"}"
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share BillBux Salary Slip"))
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(10.dp)
@@ -358,10 +368,10 @@ fun SettlementDialog(
         }
     )
 
-    if (showConfirmDialog && calculation != null) {
-        val calc = calculation!!
-        val paidPaise = FinancialMath.parseRupeesToPaise(amountToPayInput)
-        val advAdjustPaise = FinancialMath.parseRupeesToPaise(advanceToAdjustInput)
+    calculation?.let { calc ->
+        if (showConfirmDialog) {
+            val paidPaise = FinancialMath.parseRupeesToPaise(amountToPayInput)
+            val advAdjustPaise = FinancialMath.parseRupeesToPaise(advanceToAdjustInput)
 
         AlertDialog(
             onDismissRequest = { showConfirmDialog = false },
@@ -401,6 +411,7 @@ fun SettlementDialog(
                 }
             }
         )
+        }
     }
 }
 
@@ -413,19 +424,26 @@ private fun SummaryLine(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = label,
             fontSize = 12.sp,
             fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-            color = Color(0xFF475569)
+            color = Color(0xFF475569),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
         )
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = value,
             fontSize = 12.sp,
             fontWeight = if (isBold) FontWeight.Bold else FontWeight.SemiBold,
-            color = color
+            color = color,
+            maxLines = 1,
+            textAlign = TextAlign.End
         )
     }
 }

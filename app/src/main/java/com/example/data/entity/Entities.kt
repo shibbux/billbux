@@ -23,6 +23,7 @@ data class PersonEntity(
     val paidLeavesAllowedPerMonth: Int = 0,
     val isDailyPaidLeaveEligible: Boolean = false,
     val startDate: String, // YYYY-MM-DD
+    val paymentDueDayOfMonth: Int = 1, // 1 to 31: day of month when payment is due
     val notes: String? = null,
     val isArchived: Boolean = false
 )

@@ -244,7 +244,8 @@ fun DailyQuantityDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (selectedVendorId == null) {
+                    val vid = selectedVendorId
+                    if (vid == null) {
                         errorMessage = "Please select a vendor."
                         return@Button
                     }
@@ -254,7 +255,7 @@ fun DailyQuantityDialog(
                     }
                     errorMessage = null
                     viewModel.recordQuantityEntry(
-                        personId = selectedVendorId!!,
+                        personId = vid,
                         dateStr = dateStr,
                         qtyMilli = qtyMilli,
                         ratePaise = ratePaise,

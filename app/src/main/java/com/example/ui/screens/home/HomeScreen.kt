@@ -21,9 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Receipt
@@ -44,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -64,8 +67,9 @@ fun HomeScreen(
     onNavigateToAddPayment: (Long?) -> Unit,
     onNavigateToDailyBill: () -> Unit,
     onNavigateToSettlement: (Long?) -> Unit,
-    onNavigateToReports: () -> Unit,
-    onNavigateToPersonProfile: (Long) -> Unit
+    onNavigateToCalculator: () -> Unit,
+    onNavigateToPersonProfile: (Long) -> Unit,
+    onNavigateToReports: () -> Unit = { viewModel.selectTab(NavigationTab.REPORTS) }
 ) {
     val userName by viewModel.userName.collectAsState()
     val dashboardSummary by viewModel.dashboardSummary.collectAsState()
@@ -190,45 +194,53 @@ fun HomeScreen(
                                 .padding(vertical = 10.dp, horizontal = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1.1f)) {
                                 Text(
                                     text = "This Month Bill",
                                     color = Color(0xFFD1FAE5),
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    maxLines = 1
                                 )
                                 Text(
                                     text = FinancialMath.formatRupees(dashboardSummary.currentMonthBillsPaise),
                                     color = Color.White,
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
 
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Paid",
                                     color = Color(0xFFD1FAE5),
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    maxLines = 1
                                 )
                                 Text(
                                     text = FinancialMath.formatRupees(dashboardSummary.totalPaidThisMonthPaise),
                                     color = Color.White,
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
 
-                            Column {
+                            Column(modifier = Modifier.weight(0.9f)) {
                                 Text(
                                     text = "Total People",
                                     color = Color(0xFFD1FAE5),
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    maxLines = 1
                                 )
                                 Text(
                                     text = "${dashboardSummary.totalActivePeople}",
                                     color = Color.White,
                                     fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
                                 )
                             }
                         }
@@ -262,7 +274,7 @@ fun HomeScreen(
                         onClick = onNavigateToAddPerson
                     )
                     QuickActionButton(
-                        title = "Mark Attendance",
+                        title = "Attendance",
                         icon = Icons.Default.EventNote,
                         bgColor = Color(0xFFECFDF5),
                         iconColor = Color(0xFF059669),
@@ -270,7 +282,7 @@ fun HomeScreen(
                         onClick = onNavigateToAttendance
                     )
                     QuickActionButton(
-                        title = "Add Payment",
+                        title = "Payment",
                         icon = Icons.Default.AccountBalanceWallet,
                         bgColor = Color(0xFFF0FDF4),
                         iconColor = Color(0xFF16A34A),
@@ -294,7 +306,7 @@ fun HomeScreen(
                         onClick = onNavigateToDailyBill
                     )
                     QuickActionButton(
-                        title = "Monthly Settlement",
+                        title = "Settlement",
                         icon = Icons.Default.Description,
                         bgColor = Color(0xFFFFFBEB),
                         iconColor = Color(0xFFD97706),
@@ -302,12 +314,12 @@ fun HomeScreen(
                         onClick = { onNavigateToSettlement(null) }
                     )
                     QuickActionButton(
-                        title = "Reports",
-                        icon = Icons.Default.Assessment,
-                        bgColor = Color(0xFFF1F5F9),
-                        iconColor = Color(0xFF475569),
+                        title = "Calculator",
+                        icon = Icons.Default.Calculate,
+                        bgColor = Color(0xFFF3E8FF),
+                        iconColor = Color(0xFF7E22CE),
                         modifier = Modifier.weight(1f),
-                        onClick = onNavigateToReports
+                        onClick = onNavigateToCalculator
                     )
                 }
             }
@@ -372,7 +384,7 @@ fun HomeScreen(
                 }
             }
         } else {
-            items(people.take(5)) { person ->
+            items(people.take(5), key = { it.id }) { person ->
                 PersonListItem(
                     person = person,
                     onClick = { onNavigateToPersonProfile(person.id) },
@@ -416,7 +428,7 @@ fun HomeScreen(
             }
         } else {
             val peopleMap = people.associateBy { it.id }
-            items(recentPayments.take(4)) { payment ->
+            items(recentPayments.take(4), key = { it.id }) { payment ->
                 val person = peopleMap[payment.personId]
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -430,7 +442,10 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
@@ -446,26 +461,33 @@ fun HomeScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = person?.name ?: "Unknown",
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF0F172A),
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${payment.type.displayName} • ${payment.method.displayName} • ${payment.dateStr}",
                                     color = Color(0xFF64748B),
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
                             text = FinancialMath.formatRupees(payment.amountPaise),
                             fontWeight = FontWeight.Bold,
                             color = if (payment.type == com.example.data.model.PaymentType.ADVANCE_GIVEN) BillBuxGoldTertiary else BillBuxGreenPrimary,
-                            fontSize = 14.sp
+                            fontSize = 14.sp,
+                            maxLines = 1
                         )
                     }
                 }
@@ -473,7 +495,29 @@ fun HomeScreen(
         }
 
         item {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "made with love by shibbux",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF94A3B8)
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+                Icon(
+                    imageVector = Icons.Default.Favorite,
+                    contentDescription = "Love",
+                    tint = Color(0xFFEF4444),
+                    modifier = Modifier.size(13.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
@@ -489,7 +533,7 @@ private fun QuickActionButton(
 ) {
     Card(
         modifier = modifier
-            .height(84.dp)
+            .height(78.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -498,13 +542,13 @@ private fun QuickActionButton(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
+                .padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
                 modifier = Modifier
-                    .size(36.dp)
+                    .size(34.dp)
                     .clip(CircleShape)
                     .background(bgColor),
                 contentAlignment = Alignment.Center
@@ -513,10 +557,10 @@ private fun QuickActionButton(
                     imageVector = icon,
                     contentDescription = title,
                     tint = iconColor,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(5.dp))
             Text(
                 text = title,
                 fontSize = 11.sp,
@@ -524,7 +568,8 @@ private fun QuickActionButton(
                 color = Color(0xFF1E293B),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 lineHeight = 12.sp,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -551,7 +596,10 @@ private fun PersonListItem(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
                         .size(42.dp)
@@ -567,13 +615,19 @@ private fun PersonListItem(
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(
                             text = person.name,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF0F172A),
-                            fontSize = 14.sp
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Box(
@@ -586,17 +640,42 @@ private fun PersonListItem(
                                 text = person.serviceType.displayName,
                                 fontSize = 10.sp,
                                 color = Color(0xFF475569),
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
                             )
                         }
                     }
                     Text(
                         text = "${person.billingType.displayName} • ${FinancialMath.formatRupees(person.baseRatePaise)} / ${person.unit}",
                         color = Color(0xFF64748B),
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.padding(top = 2.dp)
+                    ) {
+                        Text(
+                            text = "Joined: ${person.startDate}",
+                            color = Color(0xFF94A3B8),
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "• Pay: ${person.paymentDueDayOfMonth}th",
+                            color = Color(0xFF059669),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
 
             Icon(
                 imageVector = Icons.Default.KeyboardArrowRight,

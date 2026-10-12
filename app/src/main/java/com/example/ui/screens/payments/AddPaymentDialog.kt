@@ -223,7 +223,8 @@ fun AddPaymentDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    if (selectedPersonId == null) {
+                    val pid = selectedPersonId
+                    if (pid == null) {
                         errorMessage = "Please select a person."
                         return@Button
                     }
@@ -234,7 +235,7 @@ fun AddPaymentDialog(
                     }
                     errorMessage = null
                     viewModel.recordPayment(
-                        personId = selectedPersonId!!,
+                        personId = pid,
                         amountPaise = amountPaise,
                         type = paymentType,
                         method = paymentMethod,

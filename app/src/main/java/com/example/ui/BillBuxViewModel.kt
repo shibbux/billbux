@@ -200,6 +200,9 @@ class BillBuxViewModel(application: Application) : AndroidViewModel(application)
         unit: String,
         paidLeavesAllowed: Int = 0,
         isDailyPaidLeaveEligible: Boolean = false,
+        startDate: String = FinancialMath.getTodayDateStr(),
+        paymentDueDayOfMonth: Int = 1,
+        initialAdvancePaise: Long = 0L,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -226,9 +229,20 @@ class BillBuxViewModel(application: Application) : AndroidViewModel(application)
                         unit = unit,
                         paidLeavesAllowedPerMonth = paidLeavesAllowed,
                         isDailyPaidLeaveEligible = isDailyPaidLeaveEligible,
-                        startDate = FinancialMath.getTodayDateStr()
+                        startDate = startDate,
+                        paymentDueDayOfMonth = paymentDueDayOfMonth
                     )
-                    repository.insertPerson(person)
+                    val newPersonId = repository.insertPerson(person)
+                    if (initialAdvancePaise > 0L) {
+                        repository.recordPayment(
+                            personId = newPersonId,
+                            amountPaise = initialAdvancePaise,
+                            type = PaymentType.ADVANCE_GIVEN,
+                            method = PaymentMethod.CASH,
+                            dateStr = startDate,
+                            note = "Opening advance at joining"
+                        )
+                    }
                     refreshDashboard()
                     launch(Dispatchers.Main) { onSuccess() }
                 } catch (e: Exception) {

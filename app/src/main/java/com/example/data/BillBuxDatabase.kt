@@ -30,7 +30,7 @@ import com.example.data.entity.SettlementSnapshotEntity
         PaymentAllocationEntity::class,
         SettlementSnapshotEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -53,7 +53,7 @@ abstract class BillBuxDatabase : RoomDatabase() {
                     context.applicationContext,
                     BillBuxDatabase::class.java,
                     "billbux_database"
-                ).build()
+                ).fallbackToDestructiveMigration().build()
                 INSTANCE = instance
                 instance
             }

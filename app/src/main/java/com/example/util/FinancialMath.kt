@@ -34,6 +34,40 @@ object FinancialMath {
         return 30
     }
 
+    fun getPreviousMonthPeriodStr(): String {
+        return LocalDate.now(KOLKATA_ZONE).minusMonths(1).format(PERIOD_FORMATTER)
+    }
+
+    fun calculateNextPaymentDate(dayOfMonth: Int): LocalDate {
+        val today = LocalDate.now(KOLKATA_ZONE)
+        val clampedDay = dayOfMonth.coerceIn(1, 31)
+        val currentMonthMax = today.lengthOfMonth()
+        val targetDayThisMonth = minOf(clampedDay, currentMonthMax)
+        val thisMonthDue = today.withDayOfMonth(targetDayThisMonth)
+
+        return if (today.isBefore(thisMonthDue) || today.isEqual(thisMonthDue)) {
+            thisMonthDue
+        } else {
+            val nextMonth = today.plusMonths(1)
+            val nextMonthMax = nextMonth.lengthOfMonth()
+            nextMonth.withDayOfMonth(minOf(clampedDay, nextMonthMax))
+        }
+    }
+
+    fun formatFriendlyDate(localDate: LocalDate): String {
+        val formatter = DateTimeFormatter.ofPattern("d MMM yyyy")
+        return localDate.format(formatter)
+    }
+
+    fun formatFriendlyDateStr(dateStr: String): String {
+        return try {
+            val parsed = LocalDate.parse(dateStr, DATE_FORMATTER)
+            formatFriendlyDate(parsed)
+        } catch (e: Exception) {
+            dateStr
+        }
+    }
+
     /**
      * Unpaid leave deduction using calendar days pro-rata math:
      * round((unpaidDays * monthlySalaryPaise) / daysInMonth)

@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
@@ -172,22 +173,29 @@ fun MoreScreen(
                     subtitle = "Save a secure offline backup of all your data",
                     onClick = {
                         scope.launch {
-                            val backupFile = BackupManager.createBackupJson(
-                                context,
-                                viewModel.database,
-                                viewModel.preferences
-                            )
-                            val uri = FileProvider.getUriForFile(
-                                context,
-                                "${context.packageName}.fileprovider",
-                                backupFile
-                            )
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "application/json"
-                                putExtra(Intent.EXTRA_STREAM, uri)
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            try {
+                                val backupFile = BackupManager.createBackupJson(
+                                    context,
+                                    viewModel.database,
+                                    viewModel.preferences
+                                )
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    backupFile
+                                )
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/json"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                val chooser = Intent.createChooser(shareIntent, "Save BillBux Backup").apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                context.startActivity(chooser)
+                            } catch (e: Exception) {
+                                statusMessage = "Backup failed: ${e.localizedMessage ?: "Unknown error"}"
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Save BillBux Backup"))
                         }
                     }
                 )
@@ -298,7 +306,31 @@ fun MoreScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        // Signature Footer
+        Spacer(modifier = Modifier.height(18.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "made with love by shibbux",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF64748B)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Default.Favorite,
+                contentDescription = "Love",
+                tint = Color(0xFFEF4444),
+                modifier = Modifier.size(15.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(28.dp))
     }
 
     // Edit Profile Name Dialog

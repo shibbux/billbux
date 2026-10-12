@@ -56,6 +56,7 @@ object BackupManager {
                 put("paidLeavesAllowedPerMonth", p.paidLeavesAllowedPerMonth)
                 put("isDailyPaidLeaveEligible", p.isDailyPaidLeaveEligible)
                 put("startDate", p.startDate)
+                put("paymentDueDayOfMonth", p.paymentDueDayOfMonth)
                 put("notes", p.notes ?: "")
                 put("isArchived", p.isArchived)
             }
@@ -229,6 +230,7 @@ object BackupManager {
                     paidLeavesAllowedPerMonth = obj.optInt("paidLeavesAllowedPerMonth", 0),
                     isDailyPaidLeaveEligible = obj.optBoolean("isDailyPaidLeaveEligible", false),
                     startDate = obj.getString("startDate"),
+                    paymentDueDayOfMonth = obj.optInt("paymentDueDayOfMonth", 1),
                     notes = obj.optString("notes", "").ifBlank { null },
                     isArchived = obj.optBoolean("isArchived", false)
                 )

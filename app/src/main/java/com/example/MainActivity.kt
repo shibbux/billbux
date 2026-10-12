@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.DateRange
@@ -40,6 +42,7 @@ import com.example.ui.AppLaunchState
 import com.example.ui.BillBuxViewModel
 import com.example.ui.NavigationTab
 import com.example.ui.screens.attendance.AttendanceScreen
+import com.example.ui.screens.calculator.HisabCalculatorDialog
 import com.example.ui.screens.home.HomeScreen
 import com.example.ui.screens.more.MoreScreen
 import com.example.ui.screens.onboarding.SplashScreen
@@ -92,6 +95,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
     var showPaymentDialog by remember { mutableStateOf(false) }
     var showSettlementDialogForPerson by remember { mutableStateOf<Long?>(null) }
     var showSettlementDialog by remember { mutableStateOf(false) }
+    var showCalculatorDialog by remember { mutableStateOf(false) }
 
     // Android System Back Handling
     BackHandler(enabled = selectedPersonId != null || currentTab != NavigationTab.HOME) {
@@ -114,10 +118,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     contentColor = BillBuxGreenPrimary
                 ) {
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(Icons.Default.Home, contentDescription = "Home", modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.HOME,
                         onClick = { viewModel.selectTab(NavigationTab.HOME) },
+                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BillBuxGreenPrimary,
                             indicatorColor = Color(0xFFD1FAE5)
@@ -126,10 +130,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.People, contentDescription = "People") },
-                        label = { Text("People", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(Icons.Default.People, contentDescription = "People", modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.PEOPLE,
                         onClick = { viewModel.selectTab(NavigationTab.PEOPLE) },
+                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BillBuxGreenPrimary,
                             indicatorColor = Color(0xFFD1FAE5)
@@ -138,10 +142,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.DateRange, contentDescription = "Attendance") },
-                        label = { Text("Attendance", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = "Attendance", modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.ATTENDANCE,
                         onClick = { viewModel.selectTab(NavigationTab.ATTENDANCE) },
+                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BillBuxGreenPrimary,
                             indicatorColor = Color(0xFFD1FAE5)
@@ -150,10 +154,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Assessment, contentDescription = "Reports") },
-                        label = { Text("Reports", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(Icons.Default.Assessment, contentDescription = "Reports", modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.REPORTS,
                         onClick = { viewModel.selectTab(NavigationTab.REPORTS) },
+                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BillBuxGreenPrimary,
                             indicatorColor = Color(0xFFD1FAE5)
@@ -162,10 +166,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Menu, contentDescription = "More") },
-                        label = { Text("More", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+                        icon = { Icon(Icons.Default.Menu, contentDescription = "More", modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.MORE,
                         onClick = { viewModel.selectTab(NavigationTab.MORE) },
+                        alwaysShowLabel = false,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = BillBuxGreenPrimary,
                             indicatorColor = Color(0xFFD1FAE5)
@@ -181,9 +185,9 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (selectedPersonId != null) {
+            selectedPersonId?.let { personIdToView ->
                 PersonProfileScreen(
-                    personId = selectedPersonId!!,
+                    personId = personIdToView,
                     viewModel = viewModel,
                     onBack = { viewModel.selectPerson(null) },
                     onAddPaymentClick = { pid ->
@@ -199,7 +203,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                         showAddPersonDialog = true
                     }
                 )
-            } else {
+            } ?: run {
                 when (currentTab) {
                     NavigationTab.HOME -> {
                         HomeScreen(
@@ -222,11 +226,14 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                                 showSettlementDialogForPerson = pid
                                 showSettlementDialog = true
                             },
-                            onNavigateToReports = {
-                                viewModel.selectTab(NavigationTab.REPORTS)
+                            onNavigateToCalculator = {
+                                showCalculatorDialog = true
                             },
                             onNavigateToPersonProfile = { pid ->
                                 viewModel.selectPerson(pid)
+                            },
+                            onNavigateToReports = {
+                                viewModel.selectTab(NavigationTab.REPORTS)
                             }
                         )
                     }
@@ -268,9 +275,10 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                 showAddPersonDialog = false
                 editingPerson = null
             },
-            onSave = { name, phone, serviceType, billingType, baseRatePaise, unit, leaves, isDailyPaid ->
-                if (editingPerson != null) {
-                    val updated = editingPerson!!.copy(
+            onSave = { name, phone, serviceType, billingType, baseRatePaise, unit, leaves, isDailyPaid, startDate, paymentDueDay, initialAdvancePaise ->
+                val currentEditingPerson = editingPerson
+                if (currentEditingPerson != null) {
+                    val updated = currentEditingPerson.copy(
                         name = name,
                         phone = phone,
                         serviceType = serviceType,
@@ -278,7 +286,9 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                         baseRatePaise = baseRatePaise,
                         unit = unit,
                         paidLeavesAllowedPerMonth = leaves,
-                        isDailyPaidLeaveEligible = isDailyPaid
+                        isDailyPaidLeaveEligible = isDailyPaid,
+                        startDate = startDate,
+                        paymentDueDayOfMonth = paymentDueDay
                     )
                     viewModel.updatePerson(
                         person = updated,
@@ -298,6 +308,9 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                         unit = unit,
                         paidLeavesAllowed = leaves,
                         isDailyPaidLeaveEligible = isDailyPaid,
+                        startDate = startDate,
+                        paymentDueDayOfMonth = paymentDueDay,
+                        initialAdvancePaise = initialAdvancePaise,
                         onSuccess = {
                             showAddPersonDialog = false
                         },
@@ -337,6 +350,13 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                 showSettlementDialog = false
                 showSettlementDialogForPerson = null
             }
+        )
+    }
+
+    // Hisab Calculator Dialog
+    if (showCalculatorDialog) {
+        HisabCalculatorDialog(
+            onDismiss = { showCalculatorDialog = false }
         )
     }
 }
