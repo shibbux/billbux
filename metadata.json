@@ -1,0 +1,6 @@
+{
+  "name": "BillBux",
+  "description": "Personal finance and household-service accounting app for managing staff, attendance, daily bills, advances, and monthly settlements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
