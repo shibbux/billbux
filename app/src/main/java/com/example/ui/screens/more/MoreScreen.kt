@@ -21,13 +21,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
@@ -70,10 +72,13 @@ fun MoreScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val strings = com.example.util.LocalAppStrings.current
+    val currentLanguage by viewModel.currentLanguage.collectAsState()
     val userName by viewModel.userName.collectAsState()
     val people by viewModel.allPeople.collectAsState()
     val payments by viewModel.allPayments.collectAsState()
 
+    var showLanguageDialog by remember { mutableStateOf(false) }
     var showEditProfileDialog by remember { mutableStateOf(false) }
     var showRestoreDialog by remember { mutableStateOf(false) }
     var restoreJsonInput by remember { mutableStateOf("") }
@@ -90,7 +95,7 @@ fun MoreScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
-            text = "Settings & More",
+            text = strings.settingsTitle,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF0F172A)
@@ -134,7 +139,7 @@ fun MoreScreen(
                             color = Color(0xFF0F172A)
                         )
                         Text(
-                            text = "Household Account Owner",
+                            text = strings.profileOwner,
                             fontSize = 12.sp,
                             color = Color(0xFF64748B)
                         )
@@ -147,12 +152,12 @@ fun MoreScreen(
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEFF6FF)),
                     modifier = Modifier.testTag("edit_profile_button")
                 ) {
-                    Text("Edit", color = Color(0xFF2563EB), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(strings.edit, color = Color(0xFF2563EB), fontWeight = FontWeight.Bold, fontSize = 12.sp)
                 }
             }
         }
 
-        // 2. Backup & Restore Section
+        // 2. Language Selection Card
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(18.dp),
@@ -161,7 +166,108 @@ fun MoreScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Backup & Data Management",
+                    text = strings.languageSectionTitle,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = Color(0xFF0F172A)
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { showLanguageDialog = true }
+                        .padding(vertical = 6.dp, horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFEFF6FF)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Language,
+                                contentDescription = null,
+                                tint = Color(0xFF2563EB),
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "${currentLanguage.flag}  ${currentLanguage.nativeName}",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 15.sp,
+                                    color = Color(0xFF0F172A)
+                                )
+                                if (currentLanguage != com.example.util.AppLanguage.ENGLISH) {
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "(${currentLanguage.englishName})",
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF64748B)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = strings.languageSubtitle,
+                                fontSize = 11.sp,
+                                color = Color(0xFF64748B),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFFD1FAE5))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                text = currentLanguage.code.uppercase(),
+                                color = Color(0xFF065F46),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowRight,
+                            contentDescription = "Change Language",
+                            tint = Color(0xFF94A3B8),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 3. Backup & Restore Section
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = strings.backupManagement,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = Color(0xFF0F172A)
@@ -169,8 +275,8 @@ fun MoreScreen(
 
                 SettingsRowItem(
                     icon = Icons.Default.Backup,
-                    title = "Export Backup (JSON)",
-                    subtitle = "Save a secure offline backup of all your data",
+                    title = strings.exportBackup,
+                    subtitle = strings.exportBackupSub,
                     onClick = {
                         scope.launch {
                             try {
@@ -202,50 +308,14 @@ fun MoreScreen(
 
                 SettingsRowItem(
                     icon = Icons.Default.Restore,
-                    title = "Restore Backup",
-                    subtitle = "Import data with verification before replacing",
+                    title = strings.restoreBackup,
+                    subtitle = strings.restoreBackupSub,
                     onClick = {
                         restoreJsonInput = ""
                         restoreValidation = null
                         showRestoreDialog = true
                     }
                 )
-            }
-        }
-
-        // 3. Database Statistics
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Storage,
-                        contentDescription = null,
-                        tint = BillBuxGreenPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Local Storage & Data Counts",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = Color(0xFF0F172A)
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    StatPill("Staff Records", "${people.size}")
-                    StatPill("Total Payments", "${payments.size}")
-                    StatPill("Currency", "₹ INR")
-                    StatPill("Timezone", "Asia/Kolkata")
-                }
             }
         }
 
@@ -496,6 +566,91 @@ fun MoreScreen(
             }
         )
     }
+
+    // Language Selection Dialog
+    if (showLanguageDialog) {
+        AlertDialog(
+            onDismissRequest = { showLanguageDialog = false },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Language,
+                        contentDescription = null,
+                        tint = BillBuxGreenPrimary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = strings.selectAppLanguage,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+                }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    com.example.util.AppLanguage.entries.forEach { lang ->
+                        val isSelected = lang == currentLanguage
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (isSelected) Color(0xFFD1FAE5) else Color(0xFFF8FAFC))
+                                .clickable {
+                                    viewModel.setLanguage(lang)
+                                    showLanguageDialog = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = lang.flag,
+                                    fontSize = 20.sp
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = lang.nativeName,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                        fontSize = 15.sp,
+                                        color = if (isSelected) Color(0xFF065F46) else Color(0xFF0F172A)
+                                    )
+                                    if (lang != com.example.util.AppLanguage.ENGLISH) {
+                                        Text(
+                                            text = lang.englishName,
+                                            fontSize = 11.sp,
+                                            color = if (isSelected) Color(0xFF047857) else Color(0xFF64748B)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = "Selected",
+                                    tint = BillBuxGreenPrimary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                OutlinedButton(onClick = { showLanguageDialog = false }) {
+                    Text(strings.cancel)
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -531,13 +686,5 @@ private fun SettingsRowItem(
             }
         }
         Icon(imageVector = Icons.Default.KeyboardArrowRight, contentDescription = null, tint = Color(0xFFCBD5E1))
-    }
-}
-
-@Composable
-private fun StatPill(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(text = value, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF0F172A))
-        Text(text = label, fontSize = 10.sp, color = Color(0xFF64748B))
     }
 }

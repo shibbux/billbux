@@ -71,6 +71,7 @@ fun HomeScreen(
     onNavigateToPersonProfile: (Long) -> Unit,
     onNavigateToReports: () -> Unit = { viewModel.selectTab(NavigationTab.REPORTS) }
 ) {
+    val strings = com.example.util.LocalAppStrings.current
     val userName by viewModel.userName.collectAsState()
     val dashboardSummary by viewModel.dashboardSummary.collectAsState()
     val people by viewModel.activePeople.collectAsState()
@@ -116,7 +117,7 @@ fun HomeScreen(
                             color = Color(0xFF0F172A)
                         )
                         Text(
-                            text = "Ghar ka hisaab, ab aur aasan!",
+                            text = strings.homeSubtitle,
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFF64748B)
                         )
@@ -152,7 +153,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Total Pending",
+                                text = strings.totalPending,
                                 color = Color(0xFFA7F3D0),
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium
@@ -196,7 +197,7 @@ fun HomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1.1f)) {
                                 Text(
-                                    text = "This Month Bill",
+                                    text = strings.thisMonthBill,
                                     color = Color(0xFFD1FAE5),
                                     fontSize = 11.sp,
                                     maxLines = 1
@@ -213,7 +214,7 @@ fun HomeScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Paid",
+                                    text = strings.paid,
                                     color = Color(0xFFD1FAE5),
                                     fontSize = 11.sp,
                                     maxLines = 1
@@ -230,7 +231,7 @@ fun HomeScreen(
 
                             Column(modifier = Modifier.weight(0.9f)) {
                                 Text(
-                                    text = "Total People",
+                                    text = strings.totalPeople,
                                     color = Color(0xFFD1FAE5),
                                     fontSize = 11.sp,
                                     maxLines = 1
@@ -253,7 +254,7 @@ fun HomeScreen(
         item {
             Column {
                 Text(
-                    text = "Quick Actions",
+                    text = strings.quickActions,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0F172A)
@@ -266,7 +267,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     QuickActionButton(
-                        title = "Add Person",
+                        title = strings.addPerson,
                         icon = Icons.Default.PersonAdd,
                         bgColor = Color(0xFFEFF6FF),
                         iconColor = Color(0xFF2563EB),
@@ -274,7 +275,7 @@ fun HomeScreen(
                         onClick = onNavigateToAddPerson
                     )
                     QuickActionButton(
-                        title = "Attendance",
+                        title = strings.markAttendance,
                         icon = Icons.Default.EventNote,
                         bgColor = Color(0xFFECFDF5),
                         iconColor = Color(0xFF059669),
@@ -282,7 +283,7 @@ fun HomeScreen(
                         onClick = onNavigateToAttendance
                     )
                     QuickActionButton(
-                        title = "Payment",
+                        title = strings.addPayment,
                         icon = Icons.Default.AccountBalanceWallet,
                         bgColor = Color(0xFFF0FDF4),
                         iconColor = Color(0xFF16A34A),
@@ -298,7 +299,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     QuickActionButton(
-                        title = "Daily Bill",
+                        title = strings.dailyBill,
                         icon = Icons.Default.Receipt,
                         bgColor = Color(0xFFFAF5FF),
                         iconColor = Color(0xFF9333EA),
@@ -306,7 +307,7 @@ fun HomeScreen(
                         onClick = onNavigateToDailyBill
                     )
                     QuickActionButton(
-                        title = "Settlement",
+                        title = strings.settlement,
                         icon = Icons.Default.Description,
                         bgColor = Color(0xFFFFFBEB),
                         iconColor = Color(0xFFD97706),
@@ -314,7 +315,7 @@ fun HomeScreen(
                         onClick = { onNavigateToSettlement(null) }
                     )
                     QuickActionButton(
-                        title = "Calculator",
+                        title = strings.calculator,
                         icon = Icons.Default.Calculate,
                         bgColor = Color(0xFFF3E8FF),
                         iconColor = Color(0xFF7E22CE),
@@ -333,13 +334,13 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "People & Services",
+                    text = strings.navPeople,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF0F172A)
                 )
                 Text(
-                    text = "View All >",
+                    text = strings.viewAll,
                     color = BillBuxGreenPrimary,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,

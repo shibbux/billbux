@@ -57,6 +57,14 @@ class BillBuxViewModel(application: Application) : AndroidViewModel(application)
     private val _userName = MutableStateFlow(preferences.getUserName())
     val userName: StateFlow<String> = _userName.asStateFlow()
 
+    private val _currentLanguage = MutableStateFlow(com.example.util.AppLanguage.fromCode(preferences.getLanguage()))
+    val currentLanguage: StateFlow<com.example.util.AppLanguage> = _currentLanguage.asStateFlow()
+
+    fun setLanguage(lang: com.example.util.AppLanguage) {
+        _currentLanguage.value = lang
+        preferences.saveLanguage(lang.code)
+    }
+
     val activePeople: StateFlow<List<PersonEntity>> = repository.peopleFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 

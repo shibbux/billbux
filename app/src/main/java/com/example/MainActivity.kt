@@ -65,17 +65,24 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BillBuxTheme {
-                val launchState by viewModel.launchState.collectAsState()
+                val currentLanguage by viewModel.currentLanguage.collectAsState()
+                val strings = remember(currentLanguage) { com.example.util.AppStrings(currentLanguage) }
 
-                when (val state = launchState) {
-                    is AppLaunchState.Loading -> {
-                        SplashScreen()
-                    }
-                    is AppLaunchState.NeedsOnboarding -> {
-                        WelcomeOnboardingScreen(viewModel = viewModel)
-                    }
-                    is AppLaunchState.Ready -> {
-                        MainAppContent(viewModel = viewModel)
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.example.util.LocalAppStrings provides strings
+                ) {
+                    val launchState by viewModel.launchState.collectAsState()
+
+                    when (val state = launchState) {
+                        is AppLaunchState.Loading -> {
+                            SplashScreen()
+                        }
+                        is AppLaunchState.NeedsOnboarding -> {
+                            WelcomeOnboardingScreen(viewModel = viewModel)
+                        }
+                        is AppLaunchState.Ready -> {
+                            MainAppContent(viewModel = viewModel)
+                        }
                     }
                 }
             }
@@ -106,6 +113,8 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
         }
     }
 
+    val strings = com.example.util.LocalAppStrings.current
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -118,7 +127,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     contentColor = BillBuxGreenPrimary
                 ) {
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Home", modifier = Modifier.size(26.dp)) },
+                        icon = { Icon(Icons.Default.Home, contentDescription = strings.navHome, modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.HOME,
                         onClick = { viewModel.selectTab(NavigationTab.HOME) },
                         alwaysShowLabel = false,
@@ -130,7 +139,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.People, contentDescription = "People", modifier = Modifier.size(26.dp)) },
+                        icon = { Icon(Icons.Default.People, contentDescription = strings.navPeople, modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.PEOPLE,
                         onClick = { viewModel.selectTab(NavigationTab.PEOPLE) },
                         alwaysShowLabel = false,
@@ -142,7 +151,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.DateRange, contentDescription = "Attendance", modifier = Modifier.size(26.dp)) },
+                        icon = { Icon(Icons.Default.DateRange, contentDescription = strings.navAttendance, modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.ATTENDANCE,
                         onClick = { viewModel.selectTab(NavigationTab.ATTENDANCE) },
                         alwaysShowLabel = false,
@@ -154,7 +163,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Assessment, contentDescription = "Reports", modifier = Modifier.size(26.dp)) },
+                        icon = { Icon(Icons.Default.Assessment, contentDescription = strings.navReports, modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.REPORTS,
                         onClick = { viewModel.selectTab(NavigationTab.REPORTS) },
                         alwaysShowLabel = false,
@@ -166,7 +175,7 @@ fun MainAppContent(viewModel: BillBuxViewModel) {
                     )
 
                     NavigationBarItem(
-                        icon = { Icon(Icons.Default.Menu, contentDescription = "More", modifier = Modifier.size(26.dp)) },
+                        icon = { Icon(Icons.Default.Menu, contentDescription = strings.navMore, modifier = Modifier.size(26.dp)) },
                         selected = currentTab == NavigationTab.MORE,
                         onClick = { viewModel.selectTab(NavigationTab.MORE) },
                         alwaysShowLabel = false,

@@ -1,6 +1,0 @@
-{
-  "summary": "Final engineering implementation plan for BillBux with rigorous double-entry ledger architecture, single balance formula, integer-only fixed-point arithmetic, separate billing rules for staff categories, immutable settlement snapshots, and comprehensive worked examples.",
-  "updatedAt": "2026-10-12T14:39:04.510600186Z",
-  "requestFeedback": true,
-  "userFacing": true
-}

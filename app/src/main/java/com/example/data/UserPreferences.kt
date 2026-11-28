@@ -12,9 +12,19 @@ class UserPreferences(context: Context) {
         private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_CURRENCY = "currency_symbol"
+        private const val KEY_LANGUAGE = "app_language"
         private const val KEY_TIMEZONE = "timezone"
+        const val DEFAULT_LANGUAGE = "en"
         const val DEFAULT_CURRENCY = "₹"
         const val DEFAULT_TIMEZONE = "Asia/Kolkata"
+    }
+
+    fun getLanguage(): String {
+        return prefs.getString(KEY_LANGUAGE, DEFAULT_LANGUAGE) ?: DEFAULT_LANGUAGE
+    }
+
+    fun saveLanguage(langCode: String): Boolean {
+        return prefs.edit().putString(KEY_LANGUAGE, langCode).commit()
     }
 
     fun isOnboardingCompleted(): Boolean {
